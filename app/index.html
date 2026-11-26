@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearthLedger — Family Monthly Budget & Cashflow Planner</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a id="brand" class="brand" href="#overview">
+      <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="2" y="2" width="24" height="24" rx="6" fill="#16654E"/>
+        <path d="M8 15.5L14 9l6 6.5V21h-4.5v-4.5h-3V21H8z" fill="#FAF8F4"/>
+        <circle cx="20.5" cy="8.5" r="2.2" fill="#E89E68"/>
+      </svg>
+      <span>
+        <strong>HearthLedger</strong>
+        <small>Family Budget &amp; Cashflow</small>
+      </span>
+    </a>
+    <nav id="nav-tabs" class="nav-tabs" aria-label="Primary sections">
+      <a href="#overview" data-route="overview">Overview</a>
+      <a href="#envelopes" data-route="envelopes">Envelopes</a>
+      <a href="#transactions" data-route="transactions">Ledger</a>
+      <a href="#goals" data-route="goals">Goals &amp; Bills</a>
+    </nav>
+    <div class="header-tools">
+      <select id="month-select" aria-label="Budget month"></select>
+      <div class="search-wrap">
+        <input id="quick-search" type="search" placeholder="Search bills, envelopes…" autocomplete="off" aria-label="Quick search">
+        <div id="search-results" class="search-pop" hidden></div>
+      </div>
+      <button id="reset-demo" type="button" class="btn-ghost">Reset</button>
+    </div>
+  </div>
+</header>
+<main id="app" class="container">
+  <div id="headline-slot"></div>
+  <div id="view-slot"></div>
+</main>
+<footer class="site-footer">
+  <span>HearthLedger · Offline Family Ledger (localStorage) · Zero external requests</span>
+</footer>
+</body>
+</html>

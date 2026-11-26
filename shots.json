@@ -1,0 +1,6 @@
+[
+  { "file": "01-overview-desktop.jpg", "path": "#overview", "viewport": { "width": 1280, "height": 720 } },
+  { "file": "02-envelopes-simulator-desktop.jpg", "path": "#envelopes", "viewport": { "width": 1280, "height": 720 } },
+  { "file": "03-goals-bills-ledger-desktop.jpg", "path": "#goals", "viewport": { "width": 1280, "height": 720 } },
+  { "file": "04-mobile-budget-phone.jpg", "path": "#overview", "viewport": { "width": 390, "height": 844 } }
+]
