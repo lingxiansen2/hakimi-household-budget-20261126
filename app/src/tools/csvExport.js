@@ -25,12 +25,12 @@ export function exportTransactionsCsv(monthKey, rows, envLookup) {
     const signed = r.type === 'income' ? r.amount : -r.amount;
     lines.push([r.date, r.merchant, r.type, envName, r.method, signed.toFixed(2)].map(csvCell).join(','));
   }
-  triggerDownload(`hearthledger-${monthKey}.csv`, 'text/csv;charset=utf-8', lines.join('\n'));
+  triggerDownload(`alderbook-${monthKey}.csv`, 'text/csv;charset=utf-8', lines.join('\n'));
 }
 
 export function exportStateJson(monthKey, monthState) {
   triggerDownload(
-    `hearthledger-${monthKey}.json`,
+    `alderbook-${monthKey}.json`,
     'application/json;charset=utf-8',
     JSON.stringify(monthState, null, 2),
   );

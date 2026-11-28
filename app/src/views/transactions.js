@@ -1,11 +1,10 @@
 // Transactions Ledger view: live add expense/income, multi-filter search, sort, delete, and offline CSV/JSON export.
-import { fmtUsd } from '../summary.js';
 import { exportStateJson, exportTransactionsCsv } from '../tools/csvExport.js';
 
 let filterState = { q: '', cat: 'all', type: 'all', sort: 'date-desc' };
 
 export function renderTransactions(slot, ctx) {
-  const { monthState, state, persistAndRender } = ctx;
+  const { monthState, state, rec, persistAndRender } = ctx;
   const envLookup = Object.fromEntries(monthState.envelopes.map((e) => [e.id, e.name]));
   const defaultDate = `${state.activeMonth}-${String(monthState.currentDay || 22).padStart(2, '0')}`;
 
@@ -33,42 +32,39 @@ export function renderTransactions(slot, ctx) {
       ? rows.map((r) => {
           const label = r.type === 'income' ? 'Income' : (envLookup[r.category] || r.category);
           const pillCls = r.type === 'income' ? 'ok' : 'info';
-          const amtText = r.type === 'income' ? `+${fmtUsd(r.amount, 2)}` : `-${fmtUsd(r.amount, 2)}`;
+          const amtText = r.type === 'income' ? `+${rec.fmtUsd(r.amount, 2)}` : `-${rec.fmtUsd(r.amount, 2)}`;
           return `<tr>
             <td class="num">${r.date}</td>
             <td><strong>${r.merchant}</strong></td>
             <td><span class="pill ${pillCls}">${label}</span></td>
             <td style="color:var(--muted)">${r.method}</td>
-            <td class="num" style="font-weight:700;color:${r.type === 'income' ? 'var(--emerald)' : 'var(--ink)'}">${amtText}</td>
+            <td class="num" style="font-weight:700;color:${r.type === 'income' ? 'var(--teal)' : 'var(--ink)'}">${amtText}</td>
             <td style="text-align:right"><button class="del-btn" data-del="${r.id}" title="Delete entry">&times;</button></td>
           </tr>`;
         }).join('')
-      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">No matching ledger entries</td></tr>';
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px">No matching ledger entries</td></tr>';
 
     slot.querySelector('#ledger-foot').innerHTML = `
-      <span>Showing <b>${rows.length}</b> entries</span>
-      <span>Income <b style="color:var(--emerald)">${fmtUsd(inc)}</b> · Expenses <b>${fmtUsd(exp)}</b> · Net <b>${fmtUsd(inc - exp)}</b></span>`;
+      <span>Showing <b>${rows.length}</b> reconciled entries</span>
+      <span>Income <b style="color:var(--teal)">${rec.fmtUsd(inc)}</b> · Expenses <b>${rec.fmtUsd(exp)}</b> · Net <b>${rec.fmtUsd(inc - exp)}</b></span>`;
   }
 
   slot.innerHTML = `
-    <section class="card" style="margin-bottom:12px">
+    <section class="card" style="margin-bottom:9px">
       <div class="card-head">
         <h2>Record Household Transaction</h2>
-        <span class="sub">Persists offline in browser storage</span>
+        <span class="sub">Persists offline in localStorage</span>
       </div>
       <form id="tx-add-form" class="toolbar" style="margin-bottom:0">
         <input id="tx-date" type="date" value="${defaultDate}" required>
-        <input id="tx-merchant" type="text" placeholder="Merchant / Source (e.g. Trader Pantry)" required style="flex:1;min-width:160px">
-        <select id="tx-type">
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select>
+        <input id="tx-merchant" type="text" placeholder="Merchant / Source" required style="flex:1;min-width:150px">
+        <select id="tx-type"><option value="expense">Expense</option><option value="income">Income</option></select>
         <select id="tx-cat">
           ${monthState.envelopes.map((e) => `<option value="${e.id}">${e.name}</option>`).join('')}
           <option value="income">Salary / Income</option>
         </select>
-        <input id="tx-method" type="text" value="Visa ••4812" style="width:115px">
-        <input id="tx-amt" type="number" min="0.01" step="0.01" placeholder="$ Amount" required style="width:105px">
+        <input id="tx-method" type="text" value="Visa ••4812" style="width:110px">
+        <input id="tx-amt" type="number" min="0.01" step="0.01" placeholder="$ Amount" required style="width:98px">
         <button type="submit" class="btn">Add Entry</button>
       </form>
     </section>
@@ -81,30 +77,22 @@ export function renderTransactions(slot, ctx) {
         </div>
       </div>
       <div class="toolbar">
-        <input id="flt-q" type="search" value="${filterState.q}" placeholder="Filter merchant or method…" style="flex:1;min-width:160px">
-        <select id="flt-type">
-          <option value="all">All Types</option>
-          <option value="expense">Expenses</option>
-          <option value="income">Income</option>
-        </select>
+        <input id="flt-q" type="search" value="${filterState.q}" placeholder="Filter merchant or method…" style="flex:1;min-width:150px">
+        <select id="flt-type"><option value="all">All Types</option><option value="expense">Expenses</option><option value="income">Income</option></select>
         <select id="flt-cat">
           <option value="all">All Envelopes</option>
           ${monthState.envelopes.map((e) => `<option value="${e.id}">${e.name}</option>`).join('')}
           <option value="income">Income</option>
         </select>
-        <select id="flt-sort">
-          <option value="date-desc">Newest First</option>
-          <option value="amt-desc">Highest Amount</option>
-          <option value="cat-asc">By Envelope</option>
-        </select>
+        <select id="flt-sort"><option value="date-desc">Newest First</option><option value="amt-desc">Highest Amount</option><option value="cat-asc">By Envelope</option></select>
       </div>
       <div class="tbl-wrap">
         <table class="ledger">
-          <thead><tr><th>Date</th><th>Merchant / Description</th><th>Envelope</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
+          <thead><tr><th>Date</th><th>Merchant / Source</th><th>Envelope</th><th>Method</th><th class="num">Amount</th><th></th></tr></thead>
           <tbody id="ledger-body"></tbody>
         </table>
       </div>
-      <div id="ledger-foot" class="sub-ribbon" style="margin:10px 0 0;background:var(--bg)"></div>
+      <div id="ledger-foot" class="sub-ribbon" style="margin:8px 0 0;background:var(--bg)"></div>
     </section>
   `;
 
@@ -151,10 +139,6 @@ export function renderTransactions(slot, ctx) {
     persistAndRender();
   });
 
-  slot.querySelector('#exp-csv').addEventListener('click', () => {
-    exportTransactionsCsv(state.activeMonth, getFiltered(), envLookup);
-  });
-  slot.querySelector('#exp-json').addEventListener('click', () => {
-    exportStateJson(state.activeMonth, monthState);
-  });
+  slot.querySelector('#exp-csv').addEventListener('click', () => exportTransactionsCsv(state.activeMonth, getFiltered(), envLookup));
+  slot.querySelector('#exp-json').addEventListener('click', () => exportStateJson(state.activeMonth, monthState));
 }

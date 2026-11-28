@@ -1,5 +1,5 @@
-// Offline persistence layer using localStorage with safe fallback.
-const STORAGE_KEY = 'hearthledger_budget_v1';
+// Offline persistence layer for Alderbook using localStorage.
+const STORAGE_KEY = 'alderbook_ledger_v2';
 
 export function loadBudgetState(createFallback) {
   try {
@@ -13,9 +13,9 @@ export function loadBudgetState(createFallback) {
   } catch {
     // Ignore storage read errors in restricted contexts.
   }
-  const initial = createFallback();
-  saveBudgetState(initial);
-  return initial;
+  const fresh = createFallback();
+  saveBudgetState(fresh);
+  return fresh;
 }
 
 export function saveBudgetState(state) {
